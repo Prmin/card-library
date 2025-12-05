@@ -1,0 +1,176 @@
+# schema-first:
+#   ไฟล์นี้เป็นต้นแบบ GraphQL schema สำหรับ Card service
+#   - กำหนดว่า type Card / enum CardType / enum CardRarity และ input ต่าง ๆ มีฟิลด์อะไรบ้าง
+#   - กำหนดว่า Query / Mutation ที่ client เรียกได้มีอะไรบ้าง
+#   - GraphQLModule จะอ่านไฟล์นี้ตอนบูตแอป แล้วใช้เป็นสัญญา (API contract)
+#   - Resolver / Service ฝั่ง NestJS ต้อง implement ให้ทำงานตรงกับ type/field ที่นิยามในไฟล์นี้
+
+"""
+ชนิดการ์ดในระบบ (โจมตี/ป้องกัน/เวทมนตร์/เป็ด)
+"""
+enum CardType {
+  ATTACK
+  DEFENSE
+  SPELL
+  DUCK
+}
+
+"""
+ระดับความหายากของการ์ด
+"""
+enum CardRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+"""
+การ์ดหนึ่งใบในคลัง
+"""
+type Card {
+  """
+  รหัสเฉพาะของการ์ด
+  """
+  id: ID!
+
+  """
+  ชื่อการ์ด
+  """
+  name: String!
+
+  """
+  รายละเอียดการ์ด
+  """
+  description: String
+
+  """
+  ประเภทของการ์ด
+  """
+  type: CardType!
+
+  """
+  ค่าร่ายของการ์ด
+  """
+  cost: Int!
+
+  """
+  ความหายากของการ์ด
+  """
+  rarity: CardRarity!
+}
+
+"""
+ตัวกรองการค้นหาการ์ด
+"""
+input CardFilterInput {
+  """
+  ชื่อการ์ด (ค้นหาแบบ contains)
+  """
+  name: String
+
+  """
+  ประเภทการ์ด
+  """
+  type: CardType
+
+  """
+  ความหายาก
+  """
+  rarity: CardRarity
+}
+
+"""
+ข้อมูลที่ใช้สร้างการ์ดใหม่
+"""
+input CreateCardInput {
+  """
+  ชื่อการ์ด (บังคับ)
+  """
+  name: String!
+
+  """
+  รายละเอียดการ์ด
+  """
+  description: String
+
+  """
+  ประเภทการ์ด (บังคับ)
+  """
+  type: CardType!
+
+  """
+  ค่าร่าย (บังคับ)
+  """
+  cost: Int!
+
+  """
+  ความหายาก (ไม่ส่ง = COMMON)
+  """
+  rarity: CardRarity
+}
+
+"""
+ข้อมูลที่ใช้ปรับปรุงการ์ด (ส่งมาเฉพาะฟิลด์ที่ต้องการแก้)
+"""
+input UpdateCardInput {
+  """
+  ชื่อใหม่ของการ์ด
+  """
+  name: String
+
+  """
+  รายละเอียดใหม่ของการ์ด
+  """
+  description: String
+
+  """
+  ประเภทใหม่ของการ์ด
+  """
+  type: CardType
+
+  """
+  ค่าร่ายใหม่
+  """
+  cost: Int
+
+  """
+  ความหายากใหม่
+  """
+  rarity: CardRarity
+}
+
+"""
+ชุดคำสั่งอ่านข้อมูลการ์ด
+"""
+type Query {
+  """
+  ดึงรายการการ์ดทั้งหมดตามตัวกรองที่ส่งมา
+  """
+  cards(filter: CardFilterInput): [Card!]!
+
+  """
+  ดึงการ์ดหนึ่งใบด้วย id
+  """
+  card(id: ID!): Card
+}
+
+"""
+คำสั่งที่เปลี่ยนแปลงข้อมูลการ์ด
+"""
+type Mutation {
+  """
+  สร้างการ์ดใหม่
+  """
+  createCard(input: CreateCardInput!): Card!
+
+  """
+  อัปเดตการ์ดตาม id
+  """
+  updateCard(id: ID!, input: UpdateCardInput!): Card!
+
+  """
+  ลบการ์ดตาม id (คืน true ถ้าลบสำเร็จ)
+  """
+  deleteCard(id: ID!): Boolean!
+}

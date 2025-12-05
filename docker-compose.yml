@@ -1,0 +1,62 @@
+networks:
+  api:
+    driver: bridge
+
+services:
+  kafka:
+    image: obsidiandynamics/kafka
+    container_name: kafka
+    restart: unless-stopped
+    ports:
+      - '9092:9092' # Kafka broker (ให้ Nest ต่อ localhost:9092)
+      - '2181:2181' # Zookeeper (ใช้ภายใน)
+    env_file:
+      - .env.kafka.docker
+    networks:
+      - api
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop
+    container_name: kafdrop
+    restart: unless-stopped
+    ports:
+      - '9000:9000' # UI ดู topic
+    env_file:
+      - .env.kafdrop.docker
+    depends_on:
+      - kafka
+    networks:
+      - api
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: always
+    command: /bin/sh -c "redis-server --requirepass $$REDIS_PASSWORD"
+    ports:
+      - '6379:6379'
+    env_file:
+      - .env.redis.docker
+    # networks:
+    #   - api
+
+  mongo:
+    image: mongo
+    container_name: mongo
+    restart: unless-stopped
+    env_file:
+      - .env.mongo.docker
+    ports:
+      - '27017:27017'
+    networks:
+      - api
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  kafka_data:
+    driver: local
+  mongo_data:
+    driver: local
